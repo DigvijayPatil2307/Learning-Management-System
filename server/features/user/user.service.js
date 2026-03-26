@@ -1,5 +1,4 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import UserRepository from "./user.repository.js";
 import { generateToken } from "../../utils/generateToken.js";
 export default class UserService {
@@ -49,7 +48,62 @@ export default class UserService {
 
       const token = generateToken(existingUser);
 
-      return{token , existingUser};
+      return { token, existingUser };
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async getUserProfile(userId) {
+    try {
+      const user =
+        await this.userRepository.findUserByIdWithoutPassword(userId);
+      if (!user) {
+        throw new Error("User not found.");
+      }
+      return user;
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async updatePassword(userId, oldPassword, newPassword) {
+    try {
+      const user = await this.userRepository.findUserById(userId);
+      if (!user) {
+        throw new Error("User with email not found.");
+      }
+
+      console.log("user from db in service : ", user);
+
+      // check the current password in correct or not
+      const isMatched = await bcrypt.compare(oldPassword, user.password);
+      if (!isMatched) {
+        throw new Error("Current password is Incorrect");
+      }
+      // now encrypt the password
+      const hashedPassword = await bcrypt.hash(newPassword, 12);
+      const result = await this.userRepository.updateUserPassword(
+        userId,
+        hashedPassword,
+      );
+      return result;
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async updateUserProfile(userId, newUserData) {
+    const { name, email, phone } = newUserData;
+    try {
+      const user = await this.userRepository.findUserById(userId);
+      if (!user) {
+        throw new Error("User with this email not exist.");
+      }
+      const updatedUser = { name, email, phone };
+      console.log("updated user in server : ", updatedUser);
+      const result = await this.userRepository.updateUser(userId, updatedUser);
+      return result;
     } catch (err) {
       throw err;
     }

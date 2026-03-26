@@ -8,6 +8,9 @@ import authMiddleware from "./middlewares/authMiddleware.js";
 import { router as userRouter } from "./features/user/user.routes.js";
 export const server = express();
 
+
+console.log("Inside the index.js")
+
 server.use(express.json());
 server.use(express.urlencoded({ extended: true }));
 server.use(cookieParser());

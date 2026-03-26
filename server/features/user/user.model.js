@@ -4,6 +4,7 @@ const UserSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     email: { type: String, required: true },
+    phone: { type: Number },
     password: { type: String, required: true },
     role: { type: String, enum: ["Instructor", "Student"], default: "Student" },
     enrolledCourses: [
@@ -20,5 +21,4 @@ const UserSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-
-export const User = mongoose.model('User', UserSchema);
+export const User = mongoose.model("User", UserSchema);
